@@ -1,0 +1,68 @@
+<div class="container my-5" style="max-width: 640px">
+  <div class="text-center mb-4 no-imprimir">
+    <i class="bi bi-check-circle-fill text-success" style="font-size: 3.5rem"></i>
+    <h2 class="fw-bold text-white mt-2 mb-1">¡Inscripción exitosa!</h2>
+    <p class="text-white-50 mb-0">Esta es tu boleta digital. Guárdala como comprobante de tu pago.</p>
+  </div>
+
+  <div class="boleta p-4">
+    <div class="text-center border-bottom pb-3 mb-3">
+      <h3 class="fw-bold mb-0">FitWeb Gym</h3>
+      <div class="text-secondary small">Comprobante de inscripción</div>
+      <div class="fw-bold mt-2">N.° {{ boleta().numero }}</div>
+    </div>
+
+    <div class="boleta-fila">
+      <span class="text-secondary">Fecha de emisión</span>
+      <strong>{{ boleta().fecha | date: 'dd/MM/yyyy HH:mm' }}</strong>
+    </div>
+    <div class="boleta-fila">
+      <span class="text-secondary">Cliente</span>
+      <strong>{{ boleta().correo }}</strong>
+    </div>
+    <div class="boleta-fila">
+      <span class="text-secondary">Teléfono</span>
+      <strong>{{ boleta().telefono }}</strong>
+    </div>
+    <div class="boleta-fila">
+      <span class="text-secondary">Sede</span>
+      <span class="text-end">
+        <strong>{{ boleta().sede }}</strong>
+        <br />
+        <small class="text-secondary">{{ boleta().sedeDireccion }}</small>
+      </span>
+    </div>
+
+    <h6 class="fw-bold mt-4 mb-2">Detalle</h6>
+    <div class="boleta-fila">
+      <span>{{ boleta().plan }} (mensualidad)</span>
+      <strong>S/ {{ boleta().mensualidad | number: '1.2-2' }}</strong>
+    </div>
+    <div class="boleta-fila">
+      <span>Cuota de socio (pago único)</span>
+      <strong>S/ {{ boleta().cuotaSocio | number: '1.2-2' }}</strong>
+    </div>
+    @if (boleta().otrosPagos > 0) {
+      <div class="boleta-fila">
+        <span>Otros pagos</span>
+        <strong>S/ {{ boleta().otrosPagos | number: '1.2-2' }}</strong>
+      </div>
+    }
+
+    <div class="boleta-total d-flex justify-content-between align-items-center mt-3">
+      <span class="fs-5 fw-semibold">Total</span>
+      <span class="fs-3 fw-bold">S/ {{ boleta().total | number: '1.2-2' }}</span>
+    </div>
+
+    <p class="text-center text-secondary small mt-4 mb-0">Gracias por unirte a FitWeb.</p>
+  </div>
+
+  <div class="d-grid gap-2 mt-4 no-imprimir">
+    <button type="button" class="btn btn-primary fw-bold py-2" (click)="imprimir()">
+      <i class="bi bi-printer-fill me-1"></i> Imprimir / Guardar PDF
+    </button>
+    <button type="button" class="btn btn-outline-light fw-bold py-2" (click)="continuar.emit()">
+      Ir a iniciar sesión
+    </button>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+# ===== Backend (Spring Boot / Maven) =====
+demo/target/
+**/target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+HELP.md
+.mvn/wrapper/maven-wrapper.jar
+
+# ===== Frontend (Angular) =====
+frontend/node_modules/
+frontend/.angular/
+frontend/dist/
+frontend/out-tsc/
+frontend/coverage/
+npm-debug.log*
+yarn-error.log
+
+# ===== Secretos / entorno =====
+.env
+.env.*
+!.env.example
+*.pem
+
+# ===== IDEs y editores =====
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+nbproject/private/
+nbbuild/
+nbdist/
+
+# ===== Sistema operativo / logs =====
+.DS_Store
+Thumbs.db
+*.log

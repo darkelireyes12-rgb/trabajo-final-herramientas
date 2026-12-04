@@ -1,0 +1,21 @@
+<div class="resumen-box p-4 mt-4">
+  <h5 class="fw-bold text-white mb-3">Cambiar contraseña</h5>
+
+  @if (error()) {
+    <div class="alert alert-danger py-2 small fw-bold">{{ error() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="guardar()">
+    <app-campo etiqueta="Contraseña actual" clase="form-control-mem" tipo="password"
+      [control]="form.controls.claveActual" />
+    <app-campo etiqueta="Nueva contraseña" clase="form-control-mem" tipo="password"
+      [control]="form.controls.nuevaClave" />
+    <app-campo etiqueta="Confirmar nueva contraseña" clase="form-control-mem" tipo="password"
+      [control]="form.controls.confirmar" />
+
+    <div class="mt-3">
+      <button type="submit" class="btn btn-primary fw-bold px-4 me-2" [disabled]="enviando()">Actualizar</button>
+      <button type="button" class="btn btn-outline-light" (click)="cancelar.emit()">Cancelar</button>
+    </div>
+  </form>
+</div>
