@@ -11,7 +11,7 @@ public class Validaciones {
     }
 
     public static void validarClave(String clave) {
-        if (clave == null || clave.length() < CLAVE_MINIMA) {
+        if (clave == null || clave.isBlank() || clave.length() < CLAVE_MINIMA) {
             throw new ReglaNegocioException("La contraseña debe tener al menos 6 caracteres.");
         }
     }
