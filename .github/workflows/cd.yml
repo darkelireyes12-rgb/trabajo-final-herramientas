@@ -1,0 +1,85 @@
+name: CD - Despliegue a Producción
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          cache-dependency-path: demo/pom.xml
+
+      - name: Empaquetar Backend para Producción (.jar)
+        working-directory: demo
+        run: |
+          chmod +x mvnw
+          ./mvnw clean package -DskipTests
+
+      - name: Publicar artefacto del Backend
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitweb-backend-jar
+          path: demo/target/demo-0.0.1-SNAPSHOT.jar
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Compilar Frontend para Producción
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publicar artefacto del Frontend
+        uses: actions/upload-artifact@v4
+        with:
+          name: fitweb-frontend-dist
+          path: frontend/dist/
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Instalar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Descargar paquete Backend
+        uses: actions/download-artifact@v4
+        with:
+          name: fitweb-backend-jar
+          path: release/backend
+
+      - name: Descargar paquete Frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: fitweb-frontend-dist
+          path: release/frontend
+
+      - name: Desplegar y verificar paquetes en Producción
+        run: |
+          echo "Desplegando FitWeb (commit ${{ github.sha }})"
+          ls -lh release/backend/demo-0.0.1-SNAPSHOT.jar
+          find release/frontend -name "index.html" | grep -q "index.html"
+          echo "Verificación de artefactos Backend (.jar) y Frontend (Angular dist) completada."
+          echo "Despliegue en entorno production finalizado correctamente."

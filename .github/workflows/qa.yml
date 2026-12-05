@@ -1,0 +1,61 @@
+name: QA - Validación previa a Producción
+
+on:
+  pull_request:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validar rama de origen del Pull Request
+        env:
+          ORIGEN: ${{ github.head_ref }}
+        run: |
+          if [[ "$ORIGEN" != "develop" && "$ORIGEN" != hotfix/* ]]; then
+            echo "Error: solo se permite Pull Request a main desde develop o hotfix/* (origen actual: $ORIGEN)"
+            exit 1
+          fi
+          echo "Rama de origen válida: $ORIGEN"
+
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+          cache-dependency-path: demo/pom.xml
+
+      - name: Ejecutar pruebas de QA en Backend
+        working-directory: demo
+        shell: bash
+        run: |
+          chmod +x mvnw
+          ./mvnw test | tee ../resultado-qa.txt
+
+      - name: Instalar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Verificar compilación de QA en Frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Guardar evidencia de QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-qa
+          path: |
+            resultado-qa.txt
+            demo/target/surefire-reports/
